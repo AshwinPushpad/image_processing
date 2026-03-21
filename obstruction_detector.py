@@ -134,6 +134,28 @@ def histogram_flatness(bgr_tile):
     return float(np.mean(flat_scores))
 
 
+def tile_histogram_score(frame, reference_histograms, tile_size=64):
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    h, w = gray.shape
+    scores = []
+
+    for y in range(0, h, tile_size):
+        for x in range(0, w, tile_size):
+            tile = gray[y:y + tile_size, x:x + tile_size]
+
+            # compute histogram of current tile
+            hist = cv2.calcHist([tile], [0], None, [256], [0, 256])
+            cv2.normalize(hist, hist)
+
+            # compare against reference histogram for this tile
+            ref = reference_histograms.get((y, x))
+            if ref is not None:
+                # correlation — 1.0 = identical, -1.0 = opposite
+                score = cv2.compareHist(hist, ref, cv2.HISTCMP_CORREL)
+                scores.append(score)
+
+    return scores  # low score tiles = changed significantly = possible occlusion
+
 def obstruction_features(bgr_tile):
     """
     Returns three features that together characterise obstruction:

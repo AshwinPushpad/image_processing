@@ -1,23 +1,11 @@
 import argparse
-import os
 import time
-from datetime import datetime
-
 import cv2
 
+from .capture_frame import capture_frame
 
-def capture_frame(frame):
-    capture_dir = 'captured_frames'
-    os.makedirs(capture_dir, exist_ok=True)   # create folder if not exists
 
-    f_name = os.path.join(
-        capture_dir,
-        datetime.now().strftime('%Y%m%d_%H%M%S') + ".jpg"
-    )
-
-    cv2.imwrite(f_name, frame)
-
-def play_vid(src):
+def play_vid(src, drop_rate=0):
     try:
         src = int(src)
     except (ValueError, TypeError):
@@ -32,11 +20,19 @@ def play_vid(src):
 
     try:
         while True:
+            for rate in range(1, drop_rate):
+                ret = cap.grab()
+
             ret, frame = cap.read()
+
             if not ret or frame is None:
                 print("[WARN] Frame grab failed — retrying...")
                 time.sleep(0.05)
                 continue
+
+
+            yield frame
+
             cv2.imshow(win_name, frame)
 
             key = cv2.waitKey(1) & 0xFF
@@ -62,4 +58,5 @@ if __name__ == '__main__':
     parser.add_argument("--source", default=0, help="Camera index or stream URL (default: 0)")
     args = parser.parse_args()
 
-    play_vid(src=args.source)
+    while play_vid(src=args.source, drop_rate=5):
+        pass

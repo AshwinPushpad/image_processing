@@ -96,7 +96,7 @@ def tenengrad(gray, grad_thresh=TEN_GRAD_THRESH):
     print(sobel_x, sobel_y)
     # return np.mean(tengrd)  # Return mean gradient magnitude as focus score
 
-    mask   = np.sqrt(tengrd) > grad_thresh
+    mask   = tengrd > grad_thresh
     # sum of squared magnitudes over threshold pixels, normalised
     n_px   = mask.sum()
     if n_px == 0:
